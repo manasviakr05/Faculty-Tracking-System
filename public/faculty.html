@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Faculty Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Roboto', sans-serif;
+    }
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(to right, #667eea, #764ba2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #fff;
+    }
+    .container {
+      background: #fff;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      text-align: center;
+      color: #333;
+      width: 350px;
+      position: relative;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      margin: 8px 0;
+      padding: 12px 24px;
+      background: #f44336;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background: #d32f2f;
+    }
+    .logout {
+      background: #555;
+    }
+    .logout:hover {
+      background: #444;
+    }
+    #message {
+      margin-top: 15px;
+      font-weight: 500;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Faculty Dashboard</h2>
+    <input type="text" id="facultyName" placeholder="Enter your name" required>
+    <button onclick="markAbsent()">Mark Me Absent</button>
+    <button id="toggleAbsenceBtn">Toggle Absence</button>
+    <button class="logout" onclick="logout()">Logout</button>
+    <div id="message"></div>
+  </div>
+
+  <script>
+    async function markAbsent() {
+      const facultyName = document.getElementById('facultyName').value.trim();
+      if (!facultyName) {
+        document.getElementById('message').textContent = 'Please enter your name.';
+        return;
+      }
+
+      const response = await fetch('/mark-absent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ faculty_name: facultyName })
+      });
+
+      const data = await response.json();
+      document.getElementById('message').textContent = data.message;
+    }
+
+    document.getElementById("toggleAbsenceBtn").addEventListener("click", async () => {
+      const facultyName = document.getElementById('facultyName').value.trim();
+      if (!facultyName) {
+        document.getElementById('message').textContent = 'Please enter your name.';
+        return;
+      }
+
+      const response = await fetch('/toggle-absence', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ faculty_name: facultyName })
+      });
+
+      const data = await response.json();
+      document.getElementById("message").textContent = data.message;
+    });
+
+    async function logout() {
+      await fetch('/logout', { method: 'POST' });
+      window.location.href = '/';
+    }
+  </script>
+</body>
+</html>
